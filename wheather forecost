@@ -1,0 +1,67 @@
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import org.json.JSONObject;
+
+public class WeatherForecastApp {
+
+    // Replace with your OpenWeatherMap API Key
+    private static final String API_KEY = "YOUR_API_KEY";
+
+    public static void main(String[] args) {
+        String city = "Hyderabad";
+
+        try {
+            String urlString =
+                    "https://api.openweathermap.org/data/2.5/weather?q="
+                    + city
+                    + "&appid="
+                    + API_KEY
+                    + "&units=metric";
+
+            URL url = new URL(urlString);
+            HttpURLConnection connection =
+                    (HttpURLConnection) url.openConnection();
+
+            connection.setRequestMethod("GET");
+
+            BufferedReader reader =
+                    new BufferedReader(
+                            new InputStreamReader(connection.getInputStream()));
+
+            StringBuilder response = new StringBuilder();
+            String line;
+
+            while ((line = reader.readLine()) != null) {
+                response.append(line);
+            }
+
+            reader.close();
+
+            JSONObject json = new JSONObject(response.toString());
+
+            String weather =
+                    json.getJSONArray("weather")
+                        .getJSONObject(0)
+                        .getString("description");
+
+            double temperature =
+                    json.getJSONObject("main")
+                        .getDouble("temp");
+
+            int humidity =
+                    json.getJSONObject("main")
+                        .getInt("humidity");
+
+            System.out.println("===== Weather Forecast =====");
+            System.out.println("City: " + city);
+            System.out.println("Temperature: " + temperature + " °C");
+            System.out.println("Humidity: " + humidity + "%");
+            System.out.println("Condition: " + weather);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+}
